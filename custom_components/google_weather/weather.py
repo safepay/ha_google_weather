@@ -21,6 +21,7 @@ from homeassistant.const import (
     UnitOfPrecipitationDepth,
 )
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from homeassistant.util import dt as dt_util
@@ -85,13 +86,13 @@ class GoogleWeatherEntity(CoordinatorEntity[GoogleWeatherCoordinator], WeatherEn
         # Set unique_id, explicit friendly name, and device info (has_entity_name = False)
         self._attr_unique_id = f"{location_slug}_weather"
         self._attr_name = location_name
-        self._attr_device_info = {
-            "identifiers": {(DOMAIN, entry.entry_id)},
-            "name": f"{location_name} Weather",
-            "manufacturer": "Google",
-            "model": "Weather API",
-            "sw_version": VERSION,
-        }
+        self._attr_device_info = DeviceInfo(
+            identifiers={(DOMAIN, entry.entry_id)},
+            name=f"{location_name} Weather",
+            manufacturer="Google",
+            model="Weather API",
+            sw_version=VERSION,
+        )
 
         # Home Assistant builds a new entity's id from the device name followed
         # by the entity name, and drops the device name only when the entity
