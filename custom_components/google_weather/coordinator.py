@@ -2,13 +2,20 @@
 from __future__ import annotations
 
 from datetime import datetime, time as dt_time, timedelta
+from functools import cached_property
 import logging
 from typing import Any
 import requests
 
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import CONF_LATITUDE, CONF_LONGITUDE
+from homeassistant.const import (
+    CONF_LATITUDE,
+    CONF_LONGITUDE,
+    MAJOR_VERSION,
+    MINOR_VERSION,
+)
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import dt as dt_util
 from homeassistant.util.unit_system import METRIC_SYSTEM
@@ -209,6 +216,20 @@ class GoogleWeatherCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             name=DOMAIN,
             update_interval=timedelta(minutes=1),
         )
+
+    @cached_property
+    def parent_device_link(self) -> dict[str, Any]:
+        """Register the weather device before any sensor platform needs its ID."""
+        identifier = (DOMAIN, self.entry.entry_id)
+        parent = dr.async_get(self.hass).async_get_or_create(
+            config_entry_id=self.entry.entry_id, identifiers={identifier}
+        )
+        # Device info accepts via_device_id from Home Assistant 2026.8. Earlier
+        # releases reject it, so they link by identifier. Remove the fallback
+        # once the minimum version in hacs.json reaches 2026.8.
+        if (MAJOR_VERSION, MINOR_VERSION) >= (2026, 8):
+            return {"via_device_id": parent.id}
+        return {"via_device": identifier}
 
     def _is_night_time(self) -> bool:
         """Check if current time is within night time period."""
