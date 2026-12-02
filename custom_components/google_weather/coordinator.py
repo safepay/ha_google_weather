@@ -8,7 +8,12 @@ from typing import Any
 import requests
 
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import CONF_LATITUDE, CONF_LONGITUDE
+from homeassistant.const import (
+    CONF_LATITUDE,
+    CONF_LONGITUDE,
+    MAJOR_VERSION,
+    MINOR_VERSION,
+)
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
@@ -219,7 +224,10 @@ class GoogleWeatherCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         parent = dr.async_get(self.hass).async_get_or_create(
             config_entry_id=self.entry.entry_id, identifiers={identifier}
         )
-        if "via_device_id" in dr.DeviceInfo.__annotations__:
+        # Device info accepts via_device_id from Home Assistant 2026.8. Earlier
+        # releases reject it, so they link by identifier. Remove the fallback
+        # once the minimum version in hacs.json reaches 2026.8.
+        if (MAJOR_VERSION, MINOR_VERSION) >= (2026, 8):
             return {"via_device_id": parent.id}
         return {"via_device": identifier}
 
