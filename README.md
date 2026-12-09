@@ -15,7 +15,7 @@ A comprehensive Home Assistant integration that provides weather data from the G
 - **Binary Sensors**: Day/night detection and weather alerts (when supported)
 - **Configurable Location**: Set custom coordinates via config and options flow
 - **API Key Authentication**: Simple setup using Google Maps API key
-- **HACS Compatible**: Easy installation and updates
+- **Marketplace / HACS Compatible**: Easy installation and updates
 
 ## What You'll Get
 
@@ -99,15 +99,16 @@ All alert sensors include detailed attributes with alert descriptions, instructi
 
 ## Installation
 
-### Via HACS (Recommended)
+### Via the Marketplace (Recommended)
 
-1. Open HACS in Home Assistant
-2. Click on "Integrations"
-3. Click the three dots in the top right corner and select "Custom repositories"
-4. Add this repository URL: `https://github.com/safepay/ha_google_weather`
-5. Select "Integration" as the category
-6. Click "Install"
-7. Restart Home Assistant
+HACS is built into Home Assistant as the **Marketplace**:
+
+1. Go to **Settings → Marketplace**
+2. Open the three-dot menu in the top-right corner and select **Custom repositories**
+3. Enter this repository URL: `https://github.com/safepay/ha_google_weather`
+4. Approve the GitHub connection when prompted (device sign-in — it only reads public information)
+5. Open the **Google Weather** entry and select **Install**
+6. You land straight in the setup flow — no restart required
 
 ### Manual Installation
 
