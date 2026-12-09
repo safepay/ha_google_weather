@@ -110,8 +110,6 @@ HACS is built into Home Assistant as the **Marketplace**:
 5. Open the **Google Weather** entry and select **Install**
 6. You land straight in the setup flow — no restart required
 
-On older Home Assistant versions, add it the classic HACS way instead: open HACS, use the three-dot menu → **Custom repositories**, add the URL above with the category set to **Integration**, then **Install** and restart Home Assistant.
-
 ### Manual Installation
 
 1. Download or clone this repository
