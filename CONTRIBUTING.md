@@ -29,7 +29,6 @@ ha-google-weather/
 ├── README.md                    # Documentation
 ├── LICENSE                      # MIT License
 ├── hacs.json                    # HACS metadata
-├── info.md                      # HACS info
 └── .gitignore                   # Git ignore rules
 
 ## Code Style
