@@ -101,7 +101,7 @@ All alert sensors include detailed attributes with alert descriptions, instructi
 
 ### Via the Marketplace (Recommended)
 
-In Home Assistant 2026.11 and later, HACS is built in as the **Marketplace**:
+HACS is built into Home Assistant as the **Marketplace**:
 
 1. Go to **Settings → Marketplace**
 2. Select **Add from link** and enter this repository URL: `https://github.com/safepay/ha_google_weather`
@@ -109,7 +109,7 @@ In Home Assistant 2026.11 and later, HACS is built in as the **Marketplace**:
 4. Open the **Google Weather** entry and select **Install**
 5. You land straight in the setup flow — no restart required
 
-On Home Assistant 2026.10 and earlier, add it the classic HACS way instead: open HACS, use the three-dot menu → **Custom repositories**, add the URL above with the category set to **Integration**, then **Install** and restart Home Assistant.
+On older Home Assistant versions, add it the classic HACS way instead: open HACS, use the three-dot menu → **Custom repositories**, add the URL above with the category set to **Integration**, then **Install** and restart Home Assistant.
 
 ### Manual Installation
 
