@@ -572,7 +572,9 @@ class GoogleWeatherSensor(CoordinatorEntity[GoogleWeatherCoordinator], SensorEnt
         # Set unique_id, explicit friendly name, and device info (has_entity_name = False)
         self._attr_unique_id = f"{location_slug}_{description.key}"
         self._attr_name = f"{location_name} {description.name}"
-        if description.minute:
+        # Forecast descriptions are a sibling class without this flag; they fall
+        # to the sensors branch and then override device_info to their own device.
+        if getattr(description, "minute", False):
             self._attr_device_info = DeviceInfo(
                 identifiers={(DOMAIN, f"{entry.entry_id}_minute")},
                 name=f"{location_name} Minute Forecast",
