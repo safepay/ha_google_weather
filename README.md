@@ -62,8 +62,8 @@ A six-hour rain nowcast — when rain starts, when it stops, how much — on its
 | Precipitation Starts In | minutes; attributes hold 15/30/60/120/360-minute rain totals |
 | Precipitation Stops In | minutes; **unknown** when rain runs past the end of the forecast |
 | Precipitation Rate | mm/h |
-| Rain Next 60 Minutes | mm |
-| Rain Rest Of Forecast | mm, plus a 15-minute timeline attribute |
+| Rain Next 60 Minutes | mm expected in the next hour |
+| Rain Total | mm expected across the whole forecast window, the next hour included, plus a 15-minute timeline attribute |
 | Precipitation Within The Hour | binary sensor |
 
 Snow is not covered yet: rain totals filter on precipitation type, so snow reports nothing rather than something wrong.

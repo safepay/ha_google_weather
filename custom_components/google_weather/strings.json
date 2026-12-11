@@ -238,7 +238,7 @@
         "name": "Rain Next 60 Minutes"
       },
       "rain_rest_of_window": {
-        "name": "Rain Rest Of Forecast"
+        "name": "Rain Total"
       }
     },
     "binary_sensor": {

@@ -182,7 +182,7 @@ MINUTE_SENSOR_TYPES: tuple[GoogleWeatherSensorDescription, ...] = (
     ),
     GoogleWeatherSensorDescription(
         key="rain_rest_of_window",
-        name="Rain Rest Of Forecast",
+        name="Rain Total",
         native_unit_of_measurement=UnitOfPrecipitationDepth.MILLIMETERS,
         device_class=SensorDeviceClass.PRECIPITATION,
         state_class=SensorStateClass.MEASUREMENT,
