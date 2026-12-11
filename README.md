@@ -13,8 +13,8 @@ A weather entity with a 10-day daily and 240-hour hourly forecast, plus sensors 
 
 - **Observational sensors** (25+): temperature, feels-like, dew point, heat index, wind chill; wind speed, gust, direction, cardinal, degrees; humidity, pressure, visibility, cloud cover, UV index; precipitation probability and amount, snow amount, 24-hour snow forecast, thunderstorm probability; 24-hour history for temperature change, max/min, precipitation and snow; and a weather condition description.
 - **Binary sensors**: Daytime, plus Weather Alert, Severe Weather Alert and Urgent Weather Alert where your region supports them.
-- **[Forecast Sensors](#forecast-sensors)** (off by default): per-day forecast sensors for 1–10 days, on their own device, built from the daily forecast already fetched — no extra API calls.
-- **[Minute Forecast](#minute-forecast)** (off by default): a six-hour rain nowcast.
+- **Forecast Sensors** (off by default): per-day forecast sensors for 1–10 days, on their own device, built from the daily forecast already fetched — no extra API calls.
+- **Minute Forecast** (off by default): a six-hour rain nowcast.
 
 ## Requirements
 
