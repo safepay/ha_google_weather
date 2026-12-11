@@ -2,13 +2,20 @@
 from __future__ import annotations
 
 from datetime import datetime, time as dt_time, timedelta
+from functools import cached_property
 import logging
 from typing import Any
 import requests
 
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import CONF_LATITUDE, CONF_LONGITUDE
+from homeassistant.const import (
+    CONF_LATITUDE,
+    CONF_LONGITUDE,
+    MAJOR_VERSION,
+    MINOR_VERSION,
+)
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import dt as dt_util
 from homeassistant.util.unit_system import METRIC_SYSTEM
@@ -63,6 +70,7 @@ from .const import (
     UNIT_SYSTEM_IMPERIAL,
     UNIT_SYSTEM_METRIC,
 )
+from .forecast_data import drop_expired_days
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -242,6 +250,20 @@ class GoogleWeatherCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             update_interval=timedelta(minutes=1),
         )
 
+    @cached_property
+    def parent_device_link(self) -> dict[str, Any]:
+        """Register the weather device before any sensor platform needs its ID."""
+        identifier = (DOMAIN, self.entry.entry_id)
+        parent = dr.async_get(self.hass).async_get_or_create(
+            config_entry_id=self.entry.entry_id, identifiers={identifier}
+        )
+        # Device info accepts via_device_id from Home Assistant 2026.8. Earlier
+        # releases reject it, so they link by identifier. Remove the fallback
+        # once the minimum version in hacs.json reaches 2026.8.
+        if (MAJOR_VERSION, MINOR_VERSION) >= (2026, 8):
+            return {"via_device_id": parent.id}
+        return {"via_device": identifier}
+
     def _is_night_time(self) -> bool:
         """Check if current time is within night time period."""
         now = dt_util.now().time()
@@ -356,9 +378,24 @@ class GoogleWeatherCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             f"calls={self.minute_calls}/{self.minute_monthly_budget}",
         )
 
+    def _trim_expired_forecast_days(self) -> None:
+        """Drop cached daily entries that are now in the past.
+
+        Runs on every tick rather than only after a fetch: the response is
+        fresh when stored and goes stale hours later, so the trim has to happen
+        on the read side of the cache. One scan a minute keeps
+        ``daily_forecast[0]`` meaning today for the weather entity, the
+        forecast sensors and the get_forecast service alike.
+        """
+        daily = self.endpoint_data.get("daily_forecast")
+        if daily:
+            self.endpoint_data["daily_forecast"] = drop_expired_days(daily)
+
     async def _async_update_data(self) -> dict[str, Any]:
         """Fetch data from Google Weather API using smart polling."""
         try:
+            self._trim_expired_forecast_days()
+
             # Build list of enabled endpoints
             # Current conditions and daily forecasts are always enabled
             enabled_endpoints = [ENDPOINT_CURRENT, ENDPOINT_DAILY]
@@ -401,6 +438,7 @@ class GoogleWeatherCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
             # Update cache and last update times
             self.endpoint_data.update(updated_data)
+            self._trim_expired_forecast_days()
 
             now = dt_util.now()
             for endpoint in updating:

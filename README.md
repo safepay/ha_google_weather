@@ -13,6 +13,7 @@ A weather entity with a 10-day daily and 240-hour hourly forecast, plus sensors 
 
 - **Observational sensors** (25+): temperature, feels-like, dew point, heat index, wind chill; wind speed, gust, direction, cardinal, degrees; humidity, pressure, visibility, cloud cover, UV index; precipitation probability and amount, snow amount, 24-hour snow forecast, thunderstorm probability; 24-hour history for temperature change, max/min, precipitation and snow; and a weather condition description.
 - **Binary sensors**: Daytime, plus Weather Alert, Severe Weather Alert and Urgent Weather Alert where your region supports them.
+- **[Forecast Sensors](#forecast-sensors)** (off by default): per-day forecast sensors for 1–10 days, on their own device, built from the daily forecast already fetched — no extra API calls.
 - **[Minute Forecast](#minute-forecast)** (off by default): a six-hour rain nowcast.
 
 ## Requirements
@@ -24,7 +25,12 @@ Billing info may be required on the Google Cloud project even for free-tier use.
 
 ## Installation
 
-**HACS**: HACS → Integrations → ⋮ → Custom repositories → add `https://github.com/safepay/ha_google_weather` as an Integration → Install → restart.
+HACS ships with Home Assistant as the **Marketplace**:
+
+1. Go to **Settings → Marketplace**.
+2. Open the three-dot menu (top-right) → **Custom repositories**.
+3. Add `https://github.com/safepay/ha_google_weather` as an Integration, approving the GitHub connection when prompted (a device sign-in that reads only public information).
+4. Open the **Google Weather** entry and select **Install** — you land straight in the setup flow, no restart required.
 
 **Manual**: copy `custom_components/google_weather` into your Home Assistant `config/custom_components/` directory and restart.
 
@@ -78,6 +84,14 @@ The daily or hourly forecast you already fetch is what starts and stops polling,
 A longer interval does not coarsen the forecast — every call returns all six hours — it only delays noticing a change.
 
 A monthly ceiling (default 1,500) drops polling to two-hourly once reached. **A safeguard, not a guarantee:** it resets when Home Assistant restarts and cannot see other users of your API key. Set a quota cap in the Google Cloud console if staying inside the free tier matters.
+
+## Forecast Sensors
+
+Off by default, on their own device. Six sensors for each of 1–10 forecast days, numbered from `0` for today — high, low, precipitation, snow, precipitation probability, and an icon descriptor (the day's condition as a Home Assistant weather state, for driving a card icon). **No additional API calls:** they read the daily forecast the integration already fetches, so the day count only decides how much of it becomes entities. Lowering it prunes the sensors for the days no longer covered.
+
+Forecast High carries the rest of the day as attributes — feels-like, max heat index, sunrise, sunset, moon phase, condition, wind, UV, humidity and cloud cover — with daytime values unprefixed and the night repeated under `night_`.
+
+**How a forecast day is defined:** Google splits each day into a daytime block (≈7 am–7 pm local) and a nighttime block (7 pm–7 am). Whole-day rain and snow — here and in the `weather` entity's daily forecast — are the **sum of both**, so a forecast day runs 7 am to 7 am local and won't match a midnight-to-midnight total. Chance of precipitation is the **higher** of the two blocks, not their sum.
 
 ## API Usage
 

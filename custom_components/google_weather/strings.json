@@ -31,12 +31,14 @@
         "data": {
           "include_hourly_forecast": "Include Hourly Forecasts",
           "include_alerts": "Include Weather Alerts",
-          "include_minute_forecast": "Include Minute Forecast"
+          "include_minute_forecast": "Include Minute Forecast",
+          "include_forecast_sensors": "Include Forecast Sensors"
         },
         "data_description": {
-          "include_hourly_forecast": "Enable hourly weather forecasts",
-          "include_alerts": "Enable weather alerts (unavailable in some regions)",
-          "include_minute_forecast": "Six-hour rain nowcast: when rain starts, stops and how much. Polling is started and stopped by the daily or hourly forecast you already fetch, so it stays quiet on dry days. May still take you over the 10,000 free calls/month - cost depends on the weather. Enabling it makes one call during setup to measure this location's forecast detail. Off by default."
+          "include_hourly_forecast": "Enable hourly weather forecasts. Uses additional API calls.",
+          "include_alerts": "Enable weather alerts. Uses additional API calls. Unavailable in some regions.",
+          "include_minute_forecast": "Six-hour rain nowcast: when rain starts, stops and how much. Polling is started and stopped by the daily or hourly forecast you already fetch, so it stays quiet on dry days. May still take you over the 10,000 free calls/month - cost depends on the weather. Enabling it makes one call during setup to measure this location's forecast detail. Off by default.",
+          "include_forecast_sensors": "Create sensors for each forecast day. Uses no additional API calls."
         }
       },
       "intervals": {
@@ -55,7 +57,8 @@
           "night_end": "Night Time End (HH:MM)",
           "minute_min_interval": "Minute Forecast - Minimum Time Between Calls (minutes)",
           "minute_rain_threshold": "Minute Forecast - Rain Probability To Start Polling (%)",
-          "minute_monthly_budget": "Minute Forecast - Monthly Call Ceiling"
+          "minute_monthly_budget": "Minute Forecast - Monthly Call Ceiling",
+          "forecast_days": "Forecast Days"
         },
         "data_description": {
           "current_day_interval": "How often to update current conditions during daytime (default: 10 min)",
@@ -70,7 +73,8 @@
           "night_end": "When nighttime update schedule ends (e.g., 06:00 for 6 AM)",
           "minute_min_interval": "Shortest gap between calls, used while rain falls. This is not the forecast's resolution: segment width is set by Google and varies by location, and this screen reports the width measured for yours. Polling faster than it gets revisions sooner but no finer an answer. Biggest influence on cost: in a temperate climate roughly 1,480 calls/month at 2, 750 at 5, 500 at 10.",
           "minute_rain_threshold": "Rain probability at which the nowcast starts polling, read from the hourly forecast or the daily blocks when hourly is off. Below it the nowcast goes quiet and only checks every few hours. Unrelated to the nowcast's own probability field.",
-          "minute_monthly_budget": "Past this many calls in a month, the nowcast slows to two-hourly. A safeguard, not a guarantee: it resets on restart and cannot see other users of your API key."
+          "minute_monthly_budget": "Past this many calls in a month, the nowcast slows to two-hourly. A safeguard, not a guarantee: it resets on restart and cannot see other users of your API key.",
+          "forecast_days": "Number of days to create forecast sensors for (1-10). Uses no additional API calls."
         }
       },
       "confirm": {
@@ -98,14 +102,16 @@
           "longitude": "Longitude",
           "include_hourly_forecast": "Include Hourly Forecasts",
           "include_alerts": "Include Weather Alerts",
-          "include_minute_forecast": "Include Minute Forecast"
+          "include_minute_forecast": "Include Minute Forecast",
+          "include_forecast_sensors": "Include Forecast Sensors"
         },
         "data_description": {
           "latitude": "Latitude coordinate for weather data",
           "longitude": "Longitude coordinate for weather data",
-          "include_hourly_forecast": "Enable hourly weather forecasts",
-          "include_alerts": "Enable weather alerts (unavailable in some regions)",
-          "include_minute_forecast": "Six-hour rain nowcast: when rain starts, stops and how much. Polling is started and stopped by the daily or hourly forecast you already fetch, so it stays quiet on dry days. May still take you over the 10,000 free calls/month - cost depends on the weather. Enabling it makes one call during setup to measure this location's forecast detail. Off by default."
+          "include_hourly_forecast": "Enable hourly weather forecasts. Uses additional API calls.",
+          "include_alerts": "Enable weather alerts. Uses additional API calls. Unavailable in some regions.",
+          "include_minute_forecast": "Six-hour rain nowcast: when rain starts, stops and how much. Polling is started and stopped by the daily or hourly forecast you already fetch, so it stays quiet on dry days. May still take you over the 10,000 free calls/month - cost depends on the weather. Enabling it makes one call during setup to measure this location's forecast detail. Off by default.",
+          "include_forecast_sensors": "Create sensors for each forecast day. Uses no additional API calls."
         }
       },
       "intervals": {
@@ -124,7 +130,8 @@
           "night_end": "Night Time End (HH:MM)",
           "minute_min_interval": "Minute Forecast - Minimum Time Between Calls (minutes)",
           "minute_rain_threshold": "Minute Forecast - Rain Probability To Start Polling (%)",
-          "minute_monthly_budget": "Minute Forecast - Monthly Call Ceiling"
+          "minute_monthly_budget": "Minute Forecast - Monthly Call Ceiling",
+          "forecast_days": "Forecast Days"
         },
         "data_description": {
           "current_day_interval": "How often to update current conditions during daytime (1-1440 minutes)",
@@ -139,7 +146,8 @@
           "night_end": "When nighttime update schedule ends (e.g., 06:00)",
           "minute_min_interval": "Shortest gap between calls, used while rain falls. This is not the forecast's resolution: segment width is set by Google and varies by location, and this screen reports the width measured for yours. Polling faster than it gets revisions sooner but no finer an answer. Biggest influence on cost: in a temperate climate roughly 1,480 calls/month at 2, 750 at 5, 500 at 10.",
           "minute_rain_threshold": "Rain probability at which the nowcast starts polling, read from the hourly forecast or the daily blocks when hourly is off. Below it the nowcast goes quiet and only checks every few hours. Unrelated to the nowcast's own probability field.",
-          "minute_monthly_budget": "Past this many calls in a month, the nowcast slows to two-hourly. A safeguard, not a guarantee: it resets on restart and cannot see other users of your API key."
+          "minute_monthly_budget": "Past this many calls in a month, the nowcast slows to two-hourly. A safeguard, not a guarantee: it resets on restart and cannot see other users of your API key.",
+          "forecast_days": "Number of days to create forecast sensors for (1-10). Uses no additional API calls."
         }
       },
       "confirm": {

@@ -21,6 +21,7 @@ from homeassistant.const import (
     UnitOfPrecipitationDepth,
 )
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from homeassistant.util import dt as dt_util
@@ -36,6 +37,7 @@ from .const import (
     VERSION,
 )
 from .coordinator import GoogleWeatherCoordinator
+from .forecast_data import get_forecast_precipitation, get_forecast_probability
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -84,13 +86,13 @@ class GoogleWeatherEntity(CoordinatorEntity[GoogleWeatherCoordinator], WeatherEn
         # Set unique_id, explicit friendly name, and device info (has_entity_name = False)
         self._attr_unique_id = f"{location_slug}_weather"
         self._attr_name = location_name
-        self._attr_device_info = {
-            "identifiers": {(DOMAIN, entry.entry_id)},
-            "name": f"{location_name} Weather",
-            "manufacturer": "Google",
-            "model": "Weather API",
-            "sw_version": VERSION,
-        }
+        self._attr_device_info = DeviceInfo(
+            identifiers={(DOMAIN, entry.entry_id)},
+            name=f"{location_name} Weather",
+            manufacturer="Google",
+            model="Weather API",
+            sw_version=VERSION,
+        )
 
         # Home Assistant builds a new entity's id from the device name followed
         # by the entity name, and drops the device name only when the entity
@@ -282,7 +284,7 @@ class GoogleWeatherEntity(CoordinatorEntity[GoogleWeatherCoordinator], WeatherEn
 
             forecasts: list[Forecast] = []
 
-            for day in daily_forecast:
+            for index, day in enumerate(daily_forecast):
                 interval = day.get("interval", {})
                 start_time = interval.get("startTime")
 
@@ -297,13 +299,16 @@ class GoogleWeatherEntity(CoordinatorEntity[GoogleWeatherCoordinator], WeatherEn
                 daytime = day.get("daytimeForecast", {})
                 weather_condition = daytime.get("weatherCondition", {})
 
+                # Precipitation and its probability span the whole day, so take
+                # both halves via the shared helpers rather than the daytime
+                # block alone, which omits overnight rain.
                 forecast = Forecast(
                     datetime=dt.isoformat(),
                     condition=self._map_condition(weather_condition.get("type")),
                     native_temperature=day.get("maxTemperature", {}).get("degrees"),
                     native_templow=day.get("minTemperature", {}).get("degrees"),
-                    native_precipitation=daytime.get("precipitation", {}).get("qpf", {}).get("quantity"),
-                    precipitation_probability=daytime.get("precipitation", {}).get("probability", {}).get("percent"),
+                    native_precipitation=get_forecast_precipitation(daily_forecast, index),
+                    precipitation_probability=get_forecast_probability(daily_forecast, index),
                     native_wind_speed=daytime.get("wind", {}).get("speed", {}).get("value"),
                     wind_bearing=daytime.get("wind", {}).get("direction", {}).get("degrees"),
                     humidity=daytime.get("relativeHumidity"),

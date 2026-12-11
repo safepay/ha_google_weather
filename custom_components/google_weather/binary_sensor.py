@@ -13,6 +13,7 @@ from homeassistant.components.binary_sensor import (
 )
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from homeassistant.util import slugify
@@ -285,27 +286,26 @@ class GoogleWeatherBinarySensor(
         location_name = location.replace("_", " ").title()
 
         # Set unique_id, explicit friendly name, and device info (has_entity_name = False)
-        # Use separate device linked to weather device via via_device
         self._attr_unique_id = f"{location_slug}_{description.key}"
         self._attr_name = f"{location_name} {description.name}"
         if description.minute:
-            self._attr_device_info = {
-                "identifiers": {(DOMAIN, f"{entry.entry_id}_minute")},
-                "name": f"{location_name} Minute Forecast",
-                "manufacturer": "Google",
-                "model": "Weather API - Minute Forecast",
-                "sw_version": VERSION,
-                "via_device": (DOMAIN, entry.entry_id),
-            }
+            self._attr_device_info = DeviceInfo(
+                identifiers={(DOMAIN, f"{entry.entry_id}_minute")},
+                name=f"{location_name} Minute Forecast",
+                manufacturer="Google",
+                model="Weather API - Minute Forecast",
+                sw_version=VERSION,
+                **coordinator.parent_device_link,
+            )
         else:
-            self._attr_device_info = {
-                "identifiers": {(DOMAIN, f"{entry.entry_id}_binary_sensors")},
-                "name": f"{location_name} Binary Sensors",
-                "manufacturer": "Google",
-                "model": "Weather API - Binary Sensors",
-                "sw_version": VERSION,
-                "via_device": (DOMAIN, entry.entry_id),
-            }
+            self._attr_device_info = DeviceInfo(
+                identifiers={(DOMAIN, f"{entry.entry_id}_binary_sensors")},
+                name=f"{location_name} Binary Sensors",
+                manufacturer="Google",
+                model="Weather API - Binary Sensors",
+                sw_version=VERSION,
+                **coordinator.parent_device_link,
+            )
 
         # Home Assistant builds a new entity's id from the device name followed
         # by the entity name, and drops the device name only when the entity

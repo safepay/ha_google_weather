@@ -1,7 +1,7 @@
 """Constants for the Google Weather integration."""
 
 DOMAIN = "google_weather"
-VERSION = "1.1.15"
+VERSION = "1.1.17"
 
 # Configuration
 CONF_API_KEY = "api_key"
@@ -26,6 +26,8 @@ CONF_INCLUDE_MINUTE_FORECAST = "include_minute_forecast"
 CONF_MINUTE_RAIN_THRESHOLD = "minute_rain_threshold"
 CONF_MINUTE_MONTHLY_BUDGET = "minute_monthly_budget"
 CONF_MINUTE_MIN_INTERVAL = "minute_min_interval"
+CONF_INCLUDE_FORECAST_SENSORS = "include_forecast_sensors"
+CONF_FORECAST_DAYS = "forecast_days"
 
 # Defaults
 
@@ -155,6 +157,33 @@ MINUTE_PROBE_PAGE_SIZE = 5
 # also an entity, being the one worth graphing; promoting the rest would write
 # correlated rows of the same data on every refresh.
 MINUTE_HORIZONS = (15, 30, 60, 120, 360)
+
+# Read from the cached daily response, so no API calls at any day count. Off by
+# default: ten days is sixty entities for an existing install to gain silently.
+DEFAULT_INCLUDE_FORECAST_SENSORS = False
+DEFAULT_FORECAST_DAYS = 1
+MAX_FORECAST_DAYS = 10  # The daily request already asks for ten in one call.
+
+# Wind direction, as the API spells it to the abbreviation entities report.
+CARDINAL_DIRECTION_MAP = {
+    "NORTH": "N",
+    "NORTHEAST": "NE",
+    "NORTH_NORTHEAST": "NNE",
+    "EAST": "E",
+    "EAST_NORTHEAST": "ENE",
+    "EAST_SOUTHEAST": "ESE",
+    "SOUTHEAST": "SE",
+    "SOUTH_SOUTHEAST": "SSE",
+    "SOUTH": "S",
+    "SOUTHWEST": "SW",
+    "SOUTH_SOUTHWEST": "SSW",
+    "WEST": "W",
+    "WEST_NORTHWEST": "WNW",
+    "WEST_SOUTHWEST": "WSW",
+    "NORTHWEST": "NW",
+    "NORTH_NORTHWEST": "NNW",
+    "CARDINAL_DIRECTION_UNSPECIFIED": "UNSPECIFIED",
+}
 
 # Unit systems
 UNIT_SYSTEM_METRIC = "METRIC"
