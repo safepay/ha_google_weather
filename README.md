@@ -64,9 +64,9 @@ A six-hour rain nowcast — when rain starts, when it stops, how much — on its
 | Precipitation Rate | mm/h |
 | Rain Next 60 Minutes | mm expected in the next hour |
 | Rain Total | mm expected across the whole forecast window, the next hour included, plus a 15-minute timeline attribute |
+| Snow Next 60 Minutes | mm of snow in the next hour; **unknown** where the region's nowcast carries no snow |
+| Snow Total | mm of snow across the whole window, the next hour included |
 | Precipitation Within The Hour | binary sensor |
-
-Snow stays out of the rain totals above — they filter on precipitation type so snow is never miscounted as rain. For snow amounts use the daily **Forecast Snow** sensor under [Forecast Sensors](#forecast-sensors); Google reports snow reliably in the daily forecast across regions. Where a region's nowcast covers falling snow, *Precipitation Starts In* still flags the onset (its `precipitation_type` attribute reads `SNOW`) — only the accumulation totals are rain-only.
 
 **Resolution is Google's, not a setting.** Setup makes one call to measure your location's segment width, then offers only polling intervals that match it. Every onset reading publishes `onset_precision_minutes`, so a coarse answer never reads as a precise one.
 

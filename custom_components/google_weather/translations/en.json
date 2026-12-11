@@ -239,6 +239,12 @@
       },
       "rain_rest_of_window": {
         "name": "Rain Total"
+      },
+      "snow_next_60min": {
+        "name": "Snow Next 60 Minutes"
+      },
+      "snow_rest_of_window": {
+        "name": "Snow Total"
       }
     },
     "binary_sensor": {

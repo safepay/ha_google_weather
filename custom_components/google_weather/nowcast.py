@@ -189,6 +189,29 @@ def _accumulate(segments: list[Segment], now: datetime, horizon_minutes: int | N
     return round(total, 3)
 
 
+def _accumulate_snow(
+    segments: list[Segment], now: datetime, horizon_minutes: int | None
+) -> float:
+    """Sum snowfall over segments beginning within the horizon.
+
+    Mirrors _accumulate but reads snowfallAmount, which is snow depth rather
+    than the liquid-equivalent qpf: the two measure different things and must
+    never be added together.
+    """
+    if horizon_minutes is None:
+        cutoff = None
+    else:
+        cutoff = now + timedelta(minutes=horizon_minutes)
+
+    total = 0.0
+    for segment in segments:
+        if cutoff is not None and segment.start >= cutoff:
+            break
+        if segment.snowfall:
+            total += segment.snowfall
+    return round(total, 3)
+
+
 def _build_timeline(segments: list[Segment], now: datetime) -> list[dict[str, Any]]:
     """Downsample rain into fixed buckets for display."""
     if not segments:
@@ -321,6 +344,13 @@ def derive(payload: dict[str, Any], now: datetime) -> dict[str, Any]:
     # A lower bound when precipitation runs to the window edge.
     derived["rain_rest_of_window"] = _accumulate(upcoming, now, None)
     derived["timeline"] = _build_timeline(upcoming, now)
+
+    # Snow is region-dependent: publish totals only when the response carries
+    # snowfall at all, so a rain-only or uncovered nowcast leaves the snow
+    # sensors unknown rather than reporting a confident zero.
+    if any(segment.snowfall for segment in upcoming):
+        derived["snow_60min"] = _accumulate_snow(upcoming, now, 60)
+        derived["snow_rest_of_window"] = _accumulate_snow(upcoming, now, None)
 
     return derived
 

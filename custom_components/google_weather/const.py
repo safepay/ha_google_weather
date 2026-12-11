@@ -210,6 +210,8 @@ MINUTE_SENSOR_KEYS = frozenset(
         "precipitation_rate",
         "rain_next_60min",
         "rain_rest_of_window",
+        "snow_next_60min",
+        "snow_rest_of_window",
     }
 )
 MINUTE_BINARY_SENSOR_KEYS = frozenset({"precipitation_within_hour"})

@@ -197,6 +197,30 @@ MINUTE_SENSOR_TYPES: tuple[GoogleWeatherSensorDescription, ...] = (
             "timeline": get_minute_value(data, "timeline"),
         },
     ),
+    # Snow depth, not liquid-equivalent: unknown where the nowcast carries no
+    # snow, never a confident zero. Kept apart from the rain totals above.
+    GoogleWeatherSensorDescription(
+        key="snow_next_60min",
+        name="Snow Next 60 Minutes",
+        native_unit_of_measurement=UnitOfPrecipitationDepth.MILLIMETERS,
+        device_class=SensorDeviceClass.PRECIPITATION,
+        state_class=SensorStateClass.MEASUREMENT,
+        icon="mdi:weather-snowy",
+        suggested_display_precision=1,
+        minute=True,
+        value_fn=lambda data: get_minute_value(data, "snow_60min"),
+    ),
+    GoogleWeatherSensorDescription(
+        key="snow_rest_of_window",
+        name="Snow Total",
+        native_unit_of_measurement=UnitOfPrecipitationDepth.MILLIMETERS,
+        device_class=SensorDeviceClass.PRECIPITATION,
+        state_class=SensorStateClass.MEASUREMENT,
+        icon="mdi:weather-snowy-heavy",
+        suggested_display_precision=1,
+        minute=True,
+        value_fn=lambda data: get_minute_value(data, "snow_rest_of_window"),
+    ),
 )
 
 
