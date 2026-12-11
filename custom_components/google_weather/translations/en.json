@@ -27,16 +27,16 @@
       },
       "forecasts": {
         "title": "Configure Forecast Options",
-        "description": "Current conditions and daily forecasts are always included. Select additional features below.\n\nDisable features to save API calls. Weather alerts are unavailable in some regions.\n\nThe minute forecast is alpha, and its call usage depends on the weather.",
+        "description": "Current conditions and daily forecasts are always included. Select additional features below.\n\nDisable features to save API calls. Weather alerts are unavailable in some regions.\n\nThe minute forecast's call usage depends on the weather.",
         "data": {
           "include_hourly_forecast": "Include Hourly Forecasts",
           "include_alerts": "Include Weather Alerts",
-          "include_minute_forecast": "Include Minute Forecast (Alpha - likely to change)"
+          "include_minute_forecast": "Include Minute Forecast"
         },
         "data_description": {
           "include_hourly_forecast": "Enable hourly weather forecasts",
           "include_alerts": "Enable weather alerts (unavailable in some regions)",
-          "include_minute_forecast": "Experimental six-hour rain nowcast: when rain starts, stops and how much. Polling is started and stopped by the daily or hourly forecast you already fetch, so it stays quiet on dry days. May still take you over the 10,000 free calls/month - cost depends on the weather. Enabling it makes one call during setup to measure this location's forecast detail. Pre-GA, so entities may change. Off by default."
+          "include_minute_forecast": "Six-hour rain nowcast: when rain starts, stops and how much. Polling is started and stopped by the daily or hourly forecast you already fetch, so it stays quiet on dry days. May still take you over the 10,000 free calls/month - cost depends on the weather. Enabling it makes one call during setup to measure this location's forecast detail. Off by default."
         }
       },
       "intervals": {
@@ -92,20 +92,20 @@
     "step": {
       "init": {
         "title": "Update Location and Forecast Options",
-        "description": "Update location and optional features. Current conditions and daily forecasts are always included.\n\nWeather alerts are unavailable in some regions.\n\nThe minute forecast is alpha, and its call usage depends on the weather.",
+        "description": "Update location and optional features. Current conditions and daily forecasts are always included.\n\nWeather alerts are unavailable in some regions.\n\nThe minute forecast's call usage depends on the weather.",
         "data": {
           "latitude": "Latitude",
           "longitude": "Longitude",
           "include_hourly_forecast": "Include Hourly Forecasts",
           "include_alerts": "Include Weather Alerts",
-          "include_minute_forecast": "Include Minute Forecast (Alpha - likely to change)"
+          "include_minute_forecast": "Include Minute Forecast"
         },
         "data_description": {
           "latitude": "Latitude coordinate for weather data",
           "longitude": "Longitude coordinate for weather data",
           "include_hourly_forecast": "Enable hourly weather forecasts",
           "include_alerts": "Enable weather alerts (unavailable in some regions)",
-          "include_minute_forecast": "Experimental six-hour rain nowcast: when rain starts, stops and how much. Polling is started and stopped by the daily or hourly forecast you already fetch, so it stays quiet on dry days. May still take you over the 10,000 free calls/month - cost depends on the weather. Enabling it makes one call during setup to measure this location's forecast detail. Pre-GA, so entities may change. Off by default."
+          "include_minute_forecast": "Six-hour rain nowcast: when rain starts, stops and how much. Polling is started and stopped by the daily or hourly forecast you already fetch, so it stays quiet on dry days. May still take you over the 10,000 free calls/month - cost depends on the weather. Enabling it makes one call during setup to measure this location's forecast detail. Off by default."
         }
       },
       "intervals": {

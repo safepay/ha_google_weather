@@ -19,7 +19,6 @@ from homeassistant.util import slugify
 
 from .const import (
     ALERT_SENSOR_KEYS,
-    ALPHA_LABEL,
     CONF_INCLUDE_ALERTS,
     CONF_INCLUDE_MINUTE_FORECAST,
     CONF_LOCATION,
@@ -40,7 +39,7 @@ class GoogleWeatherBinarySensorDescription(BinarySensorEntityDescription):
 
     value_fn: Callable[[dict], bool] | None = None
     attributes_fn: Callable[[dict], dict[str, Any]] | None = None
-    # Minute forecast entities sit on their own device: see ALPHA_LABEL.
+    # Minute forecast entities sit on their own device.
     minute: bool = False
 
 
@@ -292,9 +291,9 @@ class GoogleWeatherBinarySensor(
         if description.minute:
             self._attr_device_info = {
                 "identifiers": {(DOMAIN, f"{entry.entry_id}_minute")},
-                "name": f"{location_name} Minute Forecast ({ALPHA_LABEL})",
+                "name": f"{location_name} Minute Forecast",
                 "manufacturer": "Google",
-                "model": "Weather API - Minute Forecast (Alpha)",
+                "model": "Weather API - Minute Forecast",
                 "sw_version": VERSION,
                 "via_device": (DOMAIN, entry.entry_id),
             }
@@ -330,6 +329,4 @@ class GoogleWeatherBinarySensor(
         if self.coordinator.data and self.entity_description.attributes_fn:
             attrs = dict(self.entity_description.attributes_fn(self.coordinator.data))
             attrs = {k: v for k, v in attrs.items() if v is not None}
-        if self.entity_description.minute:
-            attrs["alpha"] = ALPHA_LABEL
         return attrs

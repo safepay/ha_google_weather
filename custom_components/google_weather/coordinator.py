@@ -533,8 +533,9 @@ class GoogleWeatherCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                         minute_data, dt_util.utcnow()
                     )
                 except (requests.RequestException, ValueError) as err:
-                    # Kept out of the shared error path so a pre-GA endpoint
-                    # cannot take the rest of the integration down with it.
+                    # Kept out of the shared error path so the minute endpoint,
+                    # whose response shape still varies by region, cannot take
+                    # the rest of the integration down with it.
                     # ValueError covers a body that does not decode as JSON.
                     _LOGGER.warning("Minute forecast unavailable: %s", err)
                     updated_data["minute_forecast_error"] = str(err)

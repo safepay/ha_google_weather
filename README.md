@@ -13,7 +13,7 @@ A weather entity with a 10-day daily and 240-hour hourly forecast, plus sensors 
 
 - **Observational sensors** (25+): temperature, feels-like, dew point, heat index, wind chill; wind speed, gust, direction, cardinal, degrees; humidity, pressure, visibility, cloud cover, UV index; precipitation probability and amount, snow amount, 24-hour snow forecast, thunderstorm probability; 24-hour history for temperature change, max/min, precipitation and snow; and a weather condition description.
 - **Binary sensors**: Daytime, plus Weather Alert, Severe Weather Alert and Urgent Weather Alert where your region supports them.
-- **[Minute Forecast](#minute-forecast--alpha-likely-to-change)** (alpha, off by default): a six-hour rain nowcast.
+- **[Minute Forecast](#minute-forecast)** (off by default): a six-hour rain nowcast.
 
 ## Requirements
 
@@ -45,11 +45,11 @@ Entity IDs use the location prefix you chose, so a location of `home` gives `wea
 
 Entities are grouped into devices linked to a parent "Home Weather" device: Observational Sensors, Binary Sensors, and Minute Forecast when enabled.
 
-## Minute Forecast — Alpha, likely to change
+## Minute Forecast
 
 > ⚠️ **Can take you over the 10,000 free API calls per month.** Cost depends on how much it rains, so it cannot be calculated in advance. Off by default.
 
-A six-hour rain nowcast — when rain starts, when it stops, how much — on its own device. Google's endpoint is pre-GA, so the entities may change; each carries an `alpha` attribute.
+A six-hour rain nowcast — when rain starts, when it stops, how much — on its own device.
 
 | Entity | |
 | --- | --- |

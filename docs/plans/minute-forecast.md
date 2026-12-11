@@ -1,6 +1,6 @@
 # Minute forecast (nowcast) support
 
-**Status:** Proposed · **Last reviewed:** 2026-11-13
+**Status:** Accepted · **Last reviewed:** 2026-12-11
 
 > Live sampling across five cities shows the endpoint works everywhere tried, at
 > two-minute resolution in the US and fifteen-minute in Australia and Europe.
@@ -13,7 +13,7 @@
 ## Objective
 
 Answer two questions the current entities cannot: *when will rain start* and
-*how much will fall*. Google's experimental minute forecast endpoint returns a
+*how much will fall*. Google's minute forecast endpoint returns a
 six-hour precipitation forecast segmented finely enough for both — two-minute
 segments where the resolution is best, fifteen-minute where it is not.
 
@@ -90,7 +90,7 @@ coordinates appeared to show the parameter did nothing.
 
 **Ask for more than you expect, never an exact count.** 180 is a product of the
 current window length and the current cadence, and both are undocumented
-behaviour of a pre-GA endpoint that already varies by region. A request pinned
+behaviour of an endpoint that already varies by region. A request pinned
 to 180 returns a silently truncated forecast the day either changes. Send
 `pageSize=500` and treat a non-empty `nextPageToken` as a broken assumption to
 log, not a partial window to act on — the polling design below trusts the span
@@ -227,13 +227,13 @@ Three rules follow:
   at exactly the moment the data runs out. The same caution applies to any total
   accumulated over the whole window.
 
-The endpoint is **Experimental (pre-GA)**; the guide still carries that banner.
-Since this was written the versioned REST reference has gained a
-`forecast.minutes` resource and the intensity enum has caught up with the API,
-so those two no longer disagree. The segment cadence is still undocumented, and
-the response shape still varies by region and within a location over hours.
-Treat the shape as unstable and guard every read, more strictly than for the GA
-endpoints.
+The endpoint reached **general availability on 2026-12-09**; earlier drafts of
+this plan were written against it as a pre-GA endpoint. Over that time the
+versioned REST reference also gained a `forecast.minutes` resource and the
+intensity enum caught up with the API, so those two no longer disagree. The
+segment cadence is still undocumented, and the response shape still varies by
+region and within a location over hours. Treat the shape as unstable and guard
+every read, since it varies more than the other GA endpoints do.
 
 ## Regional resolution
 
@@ -398,7 +398,8 @@ too.
 
 ## Entities
 
-Gated on a new opt-in, defaulting to off because the endpoint is pre-GA:
+Gated on a new opt-in, defaulting to off because its call cost is
+weather-dependent and can push an account past the free tier:
 
 - minutes until precipitation starts (duration), from the first segment whose
   `type` is not `NONE`
@@ -547,7 +548,7 @@ no entity should read it. Both are set out above.
 
 ## Not in scope
 
-Weather maps (`/v1/mapTypes/...`) is also experimental, but serves binary tiles
-for US and European precipitation only. It is a Lovelace overlay, not an entity,
+Weather maps (`/v1/mapTypes/...`) reached GA alongside the nowcast, but serves
+binary tiles for US and European precipitation only. It is a Lovelace overlay, not an entity,
 and belongs in its own plan. The `history/hours` endpoint is generally available
 and unrelated.

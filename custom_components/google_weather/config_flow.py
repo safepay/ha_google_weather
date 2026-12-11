@@ -90,8 +90,8 @@ def _probe_minute_cadence(
     """Learn this location's segment width with one small call.
 
     Segment width varies by location and nothing but a response reveals it, so
-    it is read rather than predicted. Returns None on any failure: the endpoint
-    is pre-GA and must never block setup.
+    it is read rather than predicted. Returns None on any failure: the probe
+    must never block setup.
     """
     try:
         response = requests.get(
@@ -298,7 +298,7 @@ def _build_usage_description(
             CONF_MINUTE_MIN_INTERVAL, DEFAULT_MINUTE_MIN_INTERVAL
         )
         minute_line = (
-            f"\u2022 Minute Forecast (alpha): depends on the weather \u2014 ~120/month if dry, "
+            f"\u2022 Minute Forecast: depends on the weather \u2014 ~120/month if dry, "
             f"~{_estimate_minute_calls(minute_interval):,} temperate, more if wet\n"
         )
     else:
@@ -703,7 +703,7 @@ class GoogleWeatherOptionsFlow(config_entries.OptionsFlow):
                 CONF_INCLUDE_ALERTS,
                 default=current_data.get(CONF_INCLUDE_ALERTS, DEFAULT_INCLUDE_ALERTS),
             ): bool,
-            # Minute forecast checkbox (alpha, off by default)
+            # Minute forecast checkbox (off by default)
             vol.Optional(
                 CONF_INCLUDE_MINUTE_FORECAST,
                 default=current_data.get(

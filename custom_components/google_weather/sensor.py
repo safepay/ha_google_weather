@@ -29,7 +29,6 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from homeassistant.util import slugify
 
 from .const import (
-    ALPHA_LABEL,
     CONF_INCLUDE_HOURLY_FORECAST,
     CONF_INCLUDE_MINUTE_FORECAST,
     CONF_LOCATION,
@@ -51,7 +50,7 @@ class GoogleWeatherSensorDescription(SensorEntityDescription):
 
     value_fn: Callable[[dict], Any] | None = None
     attributes_fn: Callable[[dict], dict[str, Any]] | None = None
-    # Minute forecast entities sit on their own device: see ALPHA_LABEL.
+    # Minute forecast entities sit on their own device.
     minute: bool = False
 
 
@@ -492,9 +491,9 @@ class GoogleWeatherSensor(CoordinatorEntity[GoogleWeatherCoordinator], SensorEnt
         if description.minute:
             self._attr_device_info = {
                 "identifiers": {(DOMAIN, f"{entry.entry_id}_minute")},
-                "name": f"{location_name} Minute Forecast ({ALPHA_LABEL})",
+                "name": f"{location_name} Minute Forecast",
                 "manufacturer": "Google",
-                "model": "Weather API - Minute Forecast (Alpha)",
+                "model": "Weather API - Minute Forecast",
                 "sw_version": VERSION,
                 "via_device": (DOMAIN, entry.entry_id),
             }
@@ -565,6 +564,4 @@ class GoogleWeatherSensor(CoordinatorEntity[GoogleWeatherCoordinator], SensorEnt
             attrs = self.entity_description.attributes_fn(self.coordinator.data)
             # Filter out None values
             attrs = {k: v for k, v in attrs.items() if v is not None}
-        if self.entity_description.minute:
-            attrs["alpha"] = ALPHA_LABEL
         return attrs

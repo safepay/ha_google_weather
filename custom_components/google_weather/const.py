@@ -63,7 +63,8 @@ DEFAULT_INCLUDE_DAILY_FORECAST = True
 DEFAULT_INCLUDE_HOURLY_FORECAST = True
 DEFAULT_INCLUDE_ALERTS = True
 
-# Minute forecast (nowcast). Opt in, off by default: the endpoint is pre-GA.
+# Minute forecast (nowcast). Opt in, off by default: its call cost is
+# weather-dependent and can push the account past the free tier.
 # Reasoning and API findings: docs/plans/minute-forecast.md
 DEFAULT_INCLUDE_MINUTE_FORECAST = False
 
@@ -183,8 +184,3 @@ MINUTE_SENSOR_KEYS = frozenset(
     }
 )
 MINUTE_BINARY_SENSOR_KEYS = frozenset({"precipitation_within_hour"})
-
-# On the device name and as a state attribute, never in an entity name: Home
-# Assistant derives entity ids from names on first creation, and those ids must
-# outlive the alpha.
-ALPHA_LABEL = "Alpha - likely to change"

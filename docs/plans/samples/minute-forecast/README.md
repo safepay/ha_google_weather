@@ -1,8 +1,9 @@
 # Minute forecast captures
 
-Live `GET /v1/forecast/minutes:lookup` responses, kept because the endpoint is
-pre-GA and absent from the versioned REST reference: when the shape changes,
-these are what the change will be measured against. Reasoning about them lives
+Live `GET /v1/forecast/minutes:lookup` responses, kept because the response
+shape — cadence, tiling, the set of `qpf` buckets — stays undocumented even now
+the endpoint is GA: when it changes, these are what the change will be measured
+against. Reasoning about them lives
 in [`../../minute-forecast.md`](../../minute-forecast.md); this directory holds
 only the evidence.
 
