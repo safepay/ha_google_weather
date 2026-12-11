@@ -27,21 +27,23 @@
       },
       "forecasts": {
         "title": "Configure Forecast Options",
-        "description": "Current conditions and daily forecasts are always included. Select additional features below.\n\nDisable features to save API calls. Weather alerts are unavailable in some regions.",
+        "description": "Current conditions and daily forecasts are always included. Select additional features below.\n\nDisable features to save API calls. Weather alerts are unavailable in some regions.\n\nThe minute forecast's call usage depends on the weather.",
         "data": {
           "include_hourly_forecast": "Include Hourly Forecasts",
           "include_alerts": "Include Weather Alerts",
+          "include_minute_forecast": "Include Minute Forecast",
           "include_forecast_sensors": "Include Forecast Sensors"
         },
         "data_description": {
           "include_hourly_forecast": "Enable hourly weather forecasts. Uses additional API calls.",
           "include_alerts": "Enable weather alerts. Uses additional API calls. Unavailable in some regions.",
+          "include_minute_forecast": "Six-hour rain nowcast: when rain starts, stops and how much. Polling is started and stopped by the daily or hourly forecast you already fetch, so it stays quiet on dry days. May still take you over the 10,000 free calls/month - cost depends on the weather. Enabling it makes one call during setup to measure this location's forecast detail. Off by default.",
           "include_forecast_sensors": "Create sensors for each forecast day. Uses no additional API calls."
         }
       },
       "intervals": {
         "title": "Configure Update Intervals",
-        "description": "Set how often to update each endpoint during day and night. Google provides 10,000 free API calls/month total. The defaults use approximately 8,640 calls/month (13.6% under limit). All intervals are in minutes.",
+        "description": "Set how often to update each endpoint during day and night. Google provides 10,000 free API calls/month total. The defaults use approximately 8,640 calls/month (13.6% under limit). All intervals are in minutes.{minute_note}",
         "data": {
           "current_day_interval": "Current Conditions - Daytime (minutes)",
           "current_night_interval": "Current Conditions - Nighttime (minutes)",
@@ -53,6 +55,9 @@
           "alerts_night_interval": "Weather Alerts - Nighttime (minutes)",
           "night_start": "Night Time Start (HH:MM)",
           "night_end": "Night Time End (HH:MM)",
+          "minute_min_interval": "Minute Forecast - Minimum Time Between Calls (minutes)",
+          "minute_rain_threshold": "Minute Forecast - Rain Probability To Start Polling (%)",
+          "minute_monthly_budget": "Minute Forecast - Monthly Call Ceiling",
           "forecast_days": "Forecast Days"
         },
         "data_description": {
@@ -66,6 +71,9 @@
           "alerts_night_interval": "How often to check weather alerts at night (default: 30 min)",
           "night_start": "When nighttime update schedule begins (e.g., 22:00 for 10 PM)",
           "night_end": "When nighttime update schedule ends (e.g., 06:00 for 6 AM)",
+          "minute_min_interval": "Shortest gap between calls, used while rain falls. This is not the forecast's resolution: segment width is set by Google and varies by location, and this screen reports the width measured for yours. Polling faster than it gets revisions sooner but no finer an answer. Biggest influence on cost: in a temperate climate roughly 1,480 calls/month at 2, 750 at 5, 410 at 15.",
+          "minute_rain_threshold": "Rain probability at which the nowcast starts polling, read from the hourly forecast or the daily blocks when hourly is off. Below it the nowcast goes quiet and only checks every few hours. Unrelated to the nowcast's own probability field.",
+          "minute_monthly_budget": "Past this many calls in a month, the nowcast slows to two-hourly. A safeguard, not a guarantee: it resets on restart and cannot see other users of your API key.",
           "forecast_days": "Number of days to create forecast sensors for (1-10). Uses no additional API calls."
         }
       },
@@ -88,12 +96,13 @@
     "step": {
       "init": {
         "title": "Update Location and Forecast Options",
-        "description": "Update location and optional features. Current conditions and daily forecasts are always included.\n\nWeather alerts are unavailable in some regions.",
+        "description": "Update location and optional features. Current conditions and daily forecasts are always included.\n\nWeather alerts are unavailable in some regions.\n\nThe minute forecast's call usage depends on the weather.",
         "data": {
           "latitude": "Latitude",
           "longitude": "Longitude",
           "include_hourly_forecast": "Include Hourly Forecasts",
           "include_alerts": "Include Weather Alerts",
+          "include_minute_forecast": "Include Minute Forecast",
           "include_forecast_sensors": "Include Forecast Sensors"
         },
         "data_description": {
@@ -101,12 +110,13 @@
           "longitude": "Longitude coordinate for weather data",
           "include_hourly_forecast": "Enable hourly weather forecasts. Uses additional API calls.",
           "include_alerts": "Enable weather alerts. Uses additional API calls. Unavailable in some regions.",
+          "include_minute_forecast": "Six-hour rain nowcast: when rain starts, stops and how much. Polling is started and stopped by the daily or hourly forecast you already fetch, so it stays quiet on dry days. May still take you over the 10,000 free calls/month - cost depends on the weather. Enabling it makes one call during setup to measure this location's forecast detail. Off by default.",
           "include_forecast_sensors": "Create sensors for each forecast day. Uses no additional API calls."
         }
       },
       "intervals": {
         "title": "Configure Update Intervals",
-        "description": "Set how often to update each endpoint during day and night. Google provides 10,000 free API calls/month total. All intervals are in minutes.",
+        "description": "Set how often to update each endpoint during day and night. Google provides 10,000 free API calls/month total. All intervals are in minutes.{minute_note}",
         "data": {
           "current_day_interval": "Current Conditions - Daytime (minutes)",
           "current_night_interval": "Current Conditions - Nighttime (minutes)",
@@ -118,6 +128,9 @@
           "alerts_night_interval": "Weather Alerts - Nighttime (minutes)",
           "night_start": "Night Time Start (HH:MM)",
           "night_end": "Night Time End (HH:MM)",
+          "minute_min_interval": "Minute Forecast - Minimum Time Between Calls (minutes)",
+          "minute_rain_threshold": "Minute Forecast - Rain Probability To Start Polling (%)",
+          "minute_monthly_budget": "Minute Forecast - Monthly Call Ceiling",
           "forecast_days": "Forecast Days"
         },
         "data_description": {
@@ -131,6 +144,9 @@
           "alerts_night_interval": "How often to check weather alerts at night (1-1440 minutes)",
           "night_start": "When nighttime update schedule begins (e.g., 22:00)",
           "night_end": "When nighttime update schedule ends (e.g., 06:00)",
+          "minute_min_interval": "Shortest gap between calls, used while rain falls. This is not the forecast's resolution: segment width is set by Google and varies by location, and this screen reports the width measured for yours. Polling faster than it gets revisions sooner but no finer an answer. Biggest influence on cost: in a temperate climate roughly 1,480 calls/month at 2, 750 at 5, 410 at 15.",
+          "minute_rain_threshold": "Rain probability at which the nowcast starts polling, read from the hourly forecast or the daily blocks when hourly is off. Below it the nowcast goes quiet and only checks every few hours. Unrelated to the nowcast's own probability field.",
+          "minute_monthly_budget": "Past this many calls in a month, the nowcast slows to two-hourly. A safeguard, not a guarantee: it resets on restart and cannot see other users of your API key.",
           "forecast_days": "Number of days to create forecast sensors for (1-10). Uses no additional API calls."
         }
       },
@@ -208,6 +224,27 @@
       },
       "weather_condition": {
         "name": "Weather Condition"
+      },
+      "precipitation_starts_in": {
+        "name": "Precipitation Starts In"
+      },
+      "precipitation_stops_in": {
+        "name": "Precipitation Stops In"
+      },
+      "precipitation_rate": {
+        "name": "Precipitation Rate"
+      },
+      "rain_next_60min": {
+        "name": "Rain Next 60 Minutes"
+      },
+      "rain_rest_of_window": {
+        "name": "Rain Total"
+      },
+      "snow_next_60min": {
+        "name": "Snow Next 60 Minutes"
+      },
+      "snow_rest_of_window": {
+        "name": "Snow Total"
       }
     },
     "binary_sensor": {
@@ -219,6 +256,9 @@
       },
       "urgent_weather_alert": {
         "name": "Urgent Weather Alert"
+      },
+      "precipitation_within_hour": {
+        "name": "Precipitation Within The Hour"
       }
     }
   },
@@ -233,7 +273,7 @@
         },
         "forecast_type": {
           "name": "Forecast type",
-          "description": "Type of forecast to fetch (daily or hourly)."
+          "description": "Type of forecast to fetch (daily, hourly, or minute)."
         }
       }
     }
