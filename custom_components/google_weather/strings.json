@@ -234,6 +234,9 @@
       "precipitation_rate": {
         "name": "Precipitation Rate"
       },
+      "peak_rate_ahead": {
+        "name": "Peak Rate Ahead"
+      },
       "rain_next_60min": {
         "name": "Rain Next 60 Minutes"
       },
