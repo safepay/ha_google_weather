@@ -213,13 +213,18 @@ def _accumulate_snow(
 
 
 def _build_timeline(segments: list[Segment], now: datetime) -> list[dict[str, Any]]:
-    """Downsample rain into fixed buckets for display."""
+    """Downsample rain into fixed buckets for display.
+
+    The first bucket has no lower bound, so a segment straddling ``now`` lands in
+    it instead of being dropped; the buckets then sum to rain_rest_of_window.
+    """
     if not segments:
         return []
 
     timeline: list[dict[str, Any]] = []
     bucket_start = now
     end = segments[-1].end
+    lower: datetime | None = None  # first bucket; tightens to bucket_start after
 
     while bucket_start < end:
         bucket_end = bucket_start + timedelta(minutes=TIMELINE_BUCKET_MINUTES)
@@ -228,7 +233,8 @@ def _build_timeline(segments: list[Segment], now: datetime) -> list[dict[str, An
             for segment in segments
             if segment.is_rain
             and segment.qpf
-            and bucket_start <= segment.start < bucket_end
+            and (lower is None or lower <= segment.start)
+            and segment.start < bucket_end
         )
         timeline.append(
             {
@@ -237,6 +243,7 @@ def _build_timeline(segments: list[Segment], now: datetime) -> list[dict[str, An
             }
         )
         bucket_start = bucket_end
+        lower = bucket_start
 
     return timeline
 
@@ -304,6 +311,7 @@ def derive(payload: dict[str, Any], now: datetime) -> dict[str, Any]:
         derived["onset_precision_minutes"] = None
         derived["onset_type"] = None
         derived["stops_in"] = None
+        derived["stops_at"] = None
         derived["truncated_by_window"] = False
     else:
         onset = upcoming[onset_index]
@@ -331,11 +339,12 @@ def derive(payload: dict[str, Any], now: datetime) -> dict[str, Any]:
             # Runs to the window edge: the forecast says nothing about when it
             # stops, and the edge would claim it ends when the data runs out.
             derived["stops_in"] = None
+            derived["stops_at"] = None
             derived["truncated_by_window"] = True
         else:
-            derived["stops_in"] = round(
-                (upcoming[dry_index].start - now).total_seconds() / 60
-            )
+            stops = upcoming[dry_index].start
+            derived["stops_in"] = round((stops - now).total_seconds() / 60)
+            derived["stops_at"] = stops.isoformat().replace("+00:00", "Z")
             derived["truncated_by_window"] = False
 
     for horizon in MINUTE_HORIZONS:
