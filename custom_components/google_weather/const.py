@@ -1,7 +1,7 @@
 """Constants for the Google Weather integration."""
 
 DOMAIN = "google_weather"
-VERSION = "1.2.0"
+VERSION = "1.2.1"
 
 # Configuration
 CONF_API_KEY = "api_key"
