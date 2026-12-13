@@ -185,6 +185,22 @@ MINUTE_SENSOR_TYPES: tuple[GoogleWeatherSensorDescription, ...] = (
             "nowcast_probability": get_minute_value(data, "probability"),
         },
     ),
+    # The heaviest rate in the window, unlike the leading-segment rate above.
+    GoogleWeatherSensorDescription(
+        key="peak_rate_ahead",
+        name="Peak Rate Ahead",
+        native_unit_of_measurement="mm/h",
+        device_class=SensorDeviceClass.PRECIPITATION_INTENSITY,
+        state_class=SensorStateClass.MEASUREMENT,
+        icon="mdi:weather-pouring",
+        suggested_display_precision=2,
+        minute=True,
+        value_fn=lambda data: get_minute_value(data, "peak_rate"),
+        attributes_fn=lambda data: {
+            "peak_at": get_minute_value(data, "peak_rate_at"),
+            "intensity": get_minute_value(data, "peak_rate_intensity"),
+        },
+    ),
     GoogleWeatherSensorDescription(
         key="rain_next_60min",
         name="Rain Next 60 Minutes",

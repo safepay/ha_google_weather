@@ -301,6 +301,23 @@ def derive(payload: dict[str, Any], now: datetime) -> dict[str, Any]:
     else:
         derived["precipitation_rate"] = None
 
+    # Heaviest rate anywhere in the window, and when it is reached: the forward
+    # look the leading-segment rate above cannot give.
+    peak_segment: Segment | None = None
+    peak_rate = 0.0
+    for segment in upcoming:
+        if not segment.qpf or segment.duration_minutes <= 0:
+            continue
+        rate = round(segment.qpf * 60 / segment.duration_minutes, 2)
+        if rate > peak_rate:
+            peak_rate = rate
+            peak_segment = segment
+    derived["peak_rate"] = peak_rate
+    derived["peak_rate_at"] = (
+        None if peak_segment is None else peak_segment.start.isoformat().replace("+00:00", "Z")
+    )
+    derived["peak_rate_intensity"] = None if peak_segment is None else peak_segment.intensity
+
     onset_index = next(
         (index for index, segment in enumerate(upcoming) if segment.is_wet), None
     )
