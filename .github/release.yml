@@ -9,3 +9,14 @@ changelog:
   exclude:
     labels:
       - documentation
+  # Pull breaking changes into their own section at the top. Once categories
+  # exist, a PR matching none is dropped, so the wildcard catch-all below keeps
+  # every other PR in the list exactly as before. The version bump is still a
+  # manual choice in the Release workflow; this only shapes the notes.
+  categories:
+    - title: ⚠️ Breaking Changes
+      labels:
+        - breaking-change
+    - title: What's Changed
+      labels:
+        - "*"
