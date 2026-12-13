@@ -60,9 +60,8 @@ A six-hour rain nowcast — when rain starts, when it stops, how much — on its
 | Entity | |
 | --- | --- |
 | Precipitation Condition | a readable label for what is falling now, e.g. *Light rain* or *Dry* |
-| Precipitation Starts At | when rain begins; attributes hold the kind of rain coming and the 15/30/60/120/360-minute rain totals |
+| Precipitation Starts At | when rain begins; attributes hold the kind of rain coming, the 15/30/60/120/360-minute rain totals, and how far ahead the nowcast currently sees (`window_end`, `forecast_covers_minutes`) |
 | Precipitation Stops At | when rain ends; **unknown** when rain runs past the end of the forecast |
-| Nowcast Window Ends | when the nowcast's six-hour view runs out — the seam where you switch to the daily/hourly forecast; **unknown** when no nowcast covers the present |
 | Precipitation Rate | mm/h now, with the intensity label as an attribute |
 | Peak Rate Ahead | mm/h; the heaviest rate anywhere in the window, and when it is reached |
 | Rain Next 60 Minutes | mm expected in the next hour |
@@ -73,14 +72,14 @@ A six-hour rain nowcast — when rain starts, when it stops, how much — on its
 
 **Resolution is Google's, not a setting.** Setup makes one call to measure your location's segment width, then offers only polling intervals that match it. Every onset reading publishes `onset_precision_minutes`, so a coarse answer never reads as a precise one.
 
-**The nowcast is the near-term layer, not the whole picture.** It sees about six hours ahead, precisely; the daily forecast sensors (and the weather entity's hourly forecast) cover the longer term, coarsely. The two are separate forecast systems and are deliberately not blended. `Nowcast Window Ends` marks where the precise view stops: an automation acting on dry weather reads the minute sensors up to it, the forecast sensors beyond it, and treats a window end now in the past as stale data to distrust. The canonical "dry for the next hour" check composes the two signals that answer it:
+**The nowcast is the near-term layer, not the whole picture.** It sees about six hours ahead, precisely; the daily forecast sensors (and the weather entity's hourly forecast) cover the longer term, coarsely. The two are separate forecast systems and are deliberately not blended: an automation acting on dry weather reads the minute sensors for the next few hours and the forecast sensors beyond. `Precipitation Starts At` carries the edge of the nowcast's view as its `window_end` attribute, so a staleness-sensitive automation can distrust minute data whose window has already elapsed. The canonical "dry for the next hour" check reads the within-the-hour binary sensor, optionally guarded by that edge:
 
 ```yaml
 # true when the nowcast says no rain within the hour and its data is still live
 value_template: >
   {{ is_state('binary_sensor.home_precipitation_within_hour', 'off')
-     and states('sensor.home_nowcast_window_ends') not in ['unknown', 'unavailable']
-     and as_timestamp(now()) < as_timestamp(states('sensor.home_nowcast_window_ends')) }}
+     and state_attr('sensor.home_precipitation_starts_at', 'window_end') is not none
+     and as_timestamp(now()) < as_timestamp(state_attr('sensor.home_precipitation_starts_at', 'window_end')) }}
 ```
 
 ### Cost
