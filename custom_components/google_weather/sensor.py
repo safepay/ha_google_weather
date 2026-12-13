@@ -145,18 +145,6 @@ def get_onset_attributes(data: dict) -> dict[str, Any]:
     return attributes
 
 
-def get_window_attributes(data: dict) -> dict[str, Any]:
-    """Attributes for the window-end sensor: how much lookahead it represents."""
-    derived = data.get("minute_forecast") or {}
-    attributes: dict[str, Any] = {
-        "covers_minutes": derived.get("coverage_minutes"),
-        "segment_minutes": derived.get("cadence_minutes"),
-    }
-    if derived.get("page_truncated"):
-        attributes["incomplete_forecast"] = True
-    return attributes
-
-
 MINUTE_SENSOR_TYPES: tuple[GoogleWeatherSensorDescription, ...] = (
     GoogleWeatherSensorDescription(
         key="precipitation_condition",
@@ -168,16 +156,6 @@ MINUTE_SENSOR_TYPES: tuple[GoogleWeatherSensorDescription, ...] = (
             # Display only; never rank this by name.
             "intensity": get_minute_value(data, "intensity"),
         },
-    ),
-    # Where the precise nowcast hands off to the daily/hourly layer; self-dating.
-    GoogleWeatherSensorDescription(
-        key="nowcast_window_ends",
-        name="Nowcast Window Ends",
-        device_class=SensorDeviceClass.TIMESTAMP,
-        icon="mdi:clock-end",
-        minute=True,
-        value_fn=lambda data: get_minute_timestamp(data, "window_end"),
-        attributes_fn=get_window_attributes,
     ),
     # Absolute times, not minute counts: stay correct between sparse refreshes
     # and the frontend counts them down live. Raw minutes stay in attributes.
