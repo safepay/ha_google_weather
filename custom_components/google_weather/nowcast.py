@@ -58,6 +58,18 @@ INTENSITY_LADDER = (
 # is a real reading of no precipitation.
 INTENSITY_UNSET = "PRECIPITATION_INTENSITY_UNSPECIFIED"
 
+# Display-only labels for the intensity ladder; never ranked by name.
+INTENSITY_LABELS = {
+    "MID_LIGHT": "very light",
+    "LIGHT": "light",
+    "MID_MODERATE": "light to moderate",
+    "MODERATE": "moderate",
+    "MID_HEAVY": "moderate to heavy",
+    "HEAVY": "heavy",
+}
+
+_TYPE_LABELS = {"RAIN": "rain", "SNOW": "snow", "HAIL": "hail"}
+
 # Raw segments are never published: a two-minute region returns 180 per refresh
 # and the recorder re-serialises attributes on every state change.
 TIMELINE_BUCKET_MINUTES = 15
@@ -121,6 +133,16 @@ class Segment:
     def is_rain(self) -> bool:
         """Whether this segment's precipitation is rain specifically."""
         return self.precipitation_type in RAIN_TYPES and self.is_wet
+
+
+def _condition_label(segment: Segment) -> str:
+    """A readable phrase for one segment, e.g. "Light rain". Display only."""
+    if not segment.is_wet:
+        return "Dry"
+    noun = _TYPE_LABELS.get(segment.precipitation_type, "precipitation")
+    adjective = INTENSITY_LABELS.get(segment.intensity or "")
+    phrase = f"{adjective} {noun}" if adjective else noun
+    return phrase[:1].upper() + phrase[1:]
 
 
 def parse_segments(payload: dict[str, Any]) -> list[Segment]:
@@ -293,6 +315,7 @@ def derive(payload: dict[str, Any], now: datetime) -> dict[str, Any]:
     derived["precipitating_now"] = leading.is_wet
     derived["intensity"] = leading.intensity
     derived["probability"] = leading.probability
+    derived["condition"] = _condition_label(leading)
 
     # qpf is a per-segment total, not a rate: read as a rate the heaviest
     # observed segments come out as drizzle.
@@ -327,6 +350,8 @@ def derive(payload: dict[str, Any], now: datetime) -> dict[str, Any]:
         derived["starts_at"] = None
         derived["onset_precision_minutes"] = None
         derived["onset_type"] = None
+        derived["onset_intensity"] = None
+        derived["onset_condition"] = None
         derived["stops_in"] = None
         derived["stops_at"] = None
         derived["truncated_by_window"] = False
@@ -343,6 +368,8 @@ def derive(payload: dict[str, Any], now: datetime) -> dict[str, Any]:
         derived["onset_type"] = (
             None if onset.precipitation_type == TYPE_UNSET else onset.precipitation_type
         )
+        derived["onset_intensity"] = onset.intensity
+        derived["onset_condition"] = _condition_label(onset)
 
         dry_index = next(
             (

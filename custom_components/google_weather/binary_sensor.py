@@ -200,6 +200,12 @@ BINARY_SENSOR_TYPES: tuple[GoogleWeatherBinarySensorDescription, ...] = (
         attributes_fn=lambda data: {
             "starts_in": (data.get("minute_forecast") or {}).get("starts_in"),
             "precipitation_type": (data.get("minute_forecast") or {}).get("onset_type"),
+            "precipitation_condition": (data.get("minute_forecast") or {}).get(
+                "onset_condition"
+            ),
+            "precipitation_intensity": (data.get("minute_forecast") or {}).get(
+                "onset_intensity"
+            ),
             "onset_precision_minutes": (data.get("minute_forecast") or {}).get(
                 "onset_precision_minutes"
             ),
