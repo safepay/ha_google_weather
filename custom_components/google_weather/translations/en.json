@@ -226,10 +226,10 @@
         "name": "Weather Condition"
       },
       "precipitation_starts_in": {
-        "name": "Precipitation Starts In"
+        "name": "Precipitation Starts At"
       },
       "precipitation_stops_in": {
-        "name": "Precipitation Stops In"
+        "name": "Precipitation Stops At"
       },
       "precipitation_rate": {
         "name": "Precipitation Rate"

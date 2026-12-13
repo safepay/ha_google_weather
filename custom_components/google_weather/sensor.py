@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass, replace
+from datetime import datetime, timezone
 import logging
 from typing import Any
 
@@ -20,7 +21,6 @@ from homeassistant.const import (
     UnitOfPressure,
     UnitOfSpeed,
     UnitOfTemperature,
-    UnitOfTime,
     UV_INDEX,
 )
 from homeassistant.core import HomeAssistant
@@ -109,6 +109,20 @@ def get_minute_value(data: dict, key: str) -> Any:
     return (data.get("minute_forecast") or {}).get(key)
 
 
+def get_minute_timestamp(data: dict, key: str) -> datetime | None:
+    """Parse a derived ISO timestamp to an aware datetime for a timestamp sensor."""
+    raw = get_minute_value(data, key)
+    if not isinstance(raw, str):
+        return None
+    try:
+        parsed = datetime.fromisoformat(raw.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=timezone.utc)
+    return parsed
+
+
 def get_onset_attributes(data: dict) -> dict[str, Any]:
     """Attributes for the onset sensor, including the shorter horizons."""
     derived = data.get("minute_forecast") or {}
@@ -116,7 +130,8 @@ def get_onset_attributes(data: dict) -> dict[str, Any]:
         # Publishing the segment width stops a coarse answer reading as precise.
         "onset_precision_minutes": derived.get("onset_precision_minutes"),
         "precipitation_type": derived.get("onset_type"),
-        "starts_at": derived.get("starts_at"),
+        # The state is now the onset time; keep the minute count for automations.
+        "starts_in_minutes": derived.get("starts_in"),
         "segment_minutes": derived.get("cadence_minutes"),
         "forecast_covers_minutes": derived.get("coverage_minutes"),
         "window_end": derived.get("window_end"),
@@ -129,26 +144,27 @@ def get_onset_attributes(data: dict) -> dict[str, Any]:
 
 
 MINUTE_SENSOR_TYPES: tuple[GoogleWeatherSensorDescription, ...] = (
+    # Absolute times, not minute counts: stay correct between sparse refreshes
+    # and the frontend counts them down live. Raw minutes stay in attributes.
     GoogleWeatherSensorDescription(
         key="precipitation_starts_in",
-        name="Precipitation Starts In",
-        native_unit_of_measurement=UnitOfTime.MINUTES,
-        device_class=SensorDeviceClass.DURATION,
+        name="Precipitation Starts At",
+        device_class=SensorDeviceClass.TIMESTAMP,
         icon="mdi:weather-rainy",
         minute=True,
-        value_fn=lambda data: get_minute_value(data, "starts_in"),
+        value_fn=lambda data: get_minute_timestamp(data, "starts_at"),
         attributes_fn=get_onset_attributes,
     ),
     GoogleWeatherSensorDescription(
         key="precipitation_stops_in",
-        name="Precipitation Stops In",
-        native_unit_of_measurement=UnitOfTime.MINUTES,
-        device_class=SensorDeviceClass.DURATION,
+        name="Precipitation Stops At",
+        device_class=SensorDeviceClass.TIMESTAMP,
         icon="mdi:weather-sunny",
         minute=True,
         # Unknown, never the window edge: the data runs out, the rain does not.
-        value_fn=lambda data: get_minute_value(data, "stops_in"),
+        value_fn=lambda data: get_minute_timestamp(data, "stops_at"),
         attributes_fn=lambda data: {
+            "stops_in_minutes": get_minute_value(data, "stops_in"),
             "truncated_by_window": get_minute_value(data, "truncated_by_window"),
         },
     ),
@@ -660,7 +676,7 @@ class GoogleWeatherSensor(CoordinatorEntity[GoogleWeatherCoordinator], SensorEnt
         return unit
 
     @property
-    def native_value(self) -> float | int | str | None:
+    def native_value(self) -> float | int | str | datetime | None:
         """Return the state of the sensor."""
         if self.coordinator.data and self.entity_description.value_fn:
             return self.entity_description.value_fn(self.coordinator.data)
