@@ -205,6 +205,8 @@ ALERT_SENSOR_KEYS = frozenset({"weather_alert", "severe_weather_alert", "urgent_
 # Pruned from the registry when the option is turned off, as the alert keys are.
 MINUTE_SENSOR_KEYS = frozenset(
     {
+        "precipitation_condition",
+        "nowcast_window_ends",
         "precipitation_starts_in",
         "precipitation_stops_in",
         "precipitation_rate",
